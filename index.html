@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackerLingo Ultimate</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+margin:0;
+padding:20px;
+}
+
+h1{
+color:#22c55e;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+background:#1e293b;
+padding:20px;
+border-radius:12px;
+}
+
+button{
+padding:12px;
+margin:6px;
+border:none;
+border-radius:8px;
+background:#22c55e;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#16a34a;
+}
+
+.progress{
+width:100%;
+background:#334155;
+height:20px;
+border-radius:10px;
+margin-bottom:10px;
+}
+
+.bar{
+height:20px;
+background:#22c55e;
+width:0%;
+border-radius:10px;
+}
+
+.levelmap{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:8px;
+margin-top:10px;
+}
+
+.level{
+background:#334155;
+padding:10px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.level.done{
+background:#22c55e;
+color:black;
+}
+
+.card{
+background:#334155;
+padding:15px;
+margin:10px;
+border-radius:10px;
+cursor:pointer;
+}
+
+input{
+padding:10px;
+border-radius:6px;
+border:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>💻 HackerLingo Ultimate</h1>
+
+<div class="container">
+
+<h3>👤 Player Profile</h3>
+
+<p>Level: <span id="playerLevel">1</span></p>
+<p>XP: <span id="xp">0</span></p>
+<p>Lives: <span id="lives">❤️❤️❤️</span></p>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<h3 id="question"></h3>
+
+<button onclick="speak()">🔊 Pronounce</button>
+
+<div id="options"></div>
+
+<div id="memory" style="display:none"></div>
+
+<div id="code" style="display:none">
+
+<p>Complete the code</p>
+
+<code>
+function hello(){ <br>
+&nbsp;&nbsp;console._____("Hello"); <br>
+}
+</code>
+
+<br><br>
+
+<input id="codeAnswer">
+
+<br><br>
+
+<button onclick="checkCode()">Submit</button>
+
+</div>
+
+<h3>🗺️ Level Map</h3>
+
+<div class="levelmap" id="map"></div>
+
+</div>
+
+<script>
+
+const words=[
+
+["Algorithm","Step by step solution"],
+["Syntax","Grammar of code"],
+["Debugging","Fixing errors"],
+["Framework","Software structure"],
+["Deployment","Publishing app"],
+["Database","Data storage"],
+["Server","Provides services"],
+["Frontend","User interface"],
+["Backend","Server logic"],
+["API","Software communication"],
+["Variable","Stores data"],
+["Function","Reusable code"],
+["Compiler","Translates code"],
+["Loop","Repeats instructions"],
+["Array","List of values"],
+["Git","Version control"],
+["Repository","Project storage"],
+["Cloud Computing","Internet computing"],
+["Encryption","Protecting data"],
+["Machine Learning","Learning from data"]
+
+]
+
+let level=1
+let xp=0
+let lives=3
+let index=0
+
+function createMap(){
+
+let map=document.getElementById("map")
+
+for(let i=1;i<=50;i++){
+
+let div=document.createElement("div")
+
+div.className="level"
+
+div.innerText=i
+
+map.appendChild(div)
+
+}
+
+}
+
+function loadQuestion(){
+
+document.getElementById("question").innerText=words[index][0]
+
+let options=[words[index][1],"Computer mouse","Operating system"]
+
+options.sort(()=>Math.random()-0.5)
+
+let div=document.getElementById("options")
+
+div.innerHTML=""
+
+options.forEach(opt=>{
+
+let btn=document.createElement("button")
+
+btn.innerText=opt
+
+btn.onclick=()=>check(opt)
+
+div.appendChild(btn)
+
+})
+
+update()
+
+}
+
+function speak(){
+
+let text=words[index][0]
+
+let speech=new SpeechSynthesisUtterance(text)
+
+speech.lang="en-US"
+
+speechSynthesis.speak(speech)
+
+}
+
+function check(opt){
+
+if(opt==words[index][1]){
+
+xp+=10
+alert("Correct!")
+
+}else{
+
+lives--
+alert("Wrong!")
+
+}
+
+next()
+
+}
+
+function next(){
+
+index++
+
+level++
+
+if(level==10){
+
+memoryGame()
+return
+
+}
+
+if(level==25){
+
+codeGame()
+return
+
+}
+
+if(level>50){
+
+victory()
+return
+
+}
+
+if(index>=words.length){
+
+index=0
+
+}
+
+loadQuestion()
+
+}
+
+function memoryGame(){
+
+document.getElementById("options").style.display="none"
+
+document.getElementById("memory").style.display="block"
+
+document.getElementById("question").innerText="Memory Mode"
+
+let div=document.getElementById("memory")
+
+div.innerHTML=""
+
+let cards=[...words.slice(0,6).map(w=>w[0]),...words.slice(0,6).map(w=>w[1])]
+
+cards.sort(()=>Math.random()-0.5)
+
+cards.forEach(c=>{
+
+let card=document.createElement("div")
+
+card.className="card"
+
+card.innerText=c
+
+div.appendChild(card)
+
+})
+
+}
+
+function codeGame(){
+
+document.getElementById("options").style.display="none"
+
+document.getElementById("memory").style.display="none"
+
+document.getElementById("code").style.display="block"
+
+}
+
+function checkCode(){
+
+let a=document.getElementById("codeAnswer").value
+
+if(a=="log"){
+
+xp+=30
+alert("Correct!")
+
+}else{
+
+lives--
+alert("Wrong")
+
+}
+
+next()
+
+}
+
+function update(){
+
+document.getElementById("xp").innerText=xp
+
+document.getElementById("playerLevel").innerText=level
+
+document.getElementById("bar").style.width=(level/50)*100+"%"
+
+if(lives==3) document.getElementById("lives").innerText="❤️❤️❤️"
+if(lives==2) document.getElementById("lives").innerText="❤️❤️"
+if(lives==1) document.getElementById("lives").innerText="❤️"
+
+if(lives==0){
+
+alert("Game Over")
+
+location.reload()
+
+}
+
+}
+
+function victory(){
+
+document.body.innerHTML=
+
+"<h1>🏆 You completed HackerLingo!</h1>"+
+"<p>Total XP: "+xp+"</p>"+
+"<button onclick='location.reload()'>Play Again</button>"
+
+}
+
+createMap()
+
+loadQuestion()
+
+</script>
+
+</body>
+
+  </html><!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackerLingo Ultimate</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+margin:0;
+padding:20px;
+}
+
+h1{
+color:#22c55e;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+background:#1e293b;
+padding:20px;
+border-radius:12px;
+}
+
+button{
+padding:12px;
+margin:6px;
+border:none;
+border-radius:8px;
+background:#22c55e;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#16a34a;
+}
+
+.progress{
+width:100%;
+background:#334155;
+height:20px;
+border-radius:10px;
+margin-bottom:10px;
+}
+
+.bar{
+height:20px;
+background:#22c55e;
+width:0%;
+border-radius:10px;
+}
+
+.levelmap{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:8px;
+margin-top:10px;
+}
+
+.level{
+background:#334155;
+padding:10px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.level.done{
+background:#22c55e;
+color:black;
+}
+
+.card{
+background:#334155;
+padding:15px;
+margin:10px;
+border-radius:10px;
+cursor:pointer;
+}
+
+input{
+padding:10px;
+border-radius:6px;
+border:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>💻 HackerLingo Ultimate</h1>
+
+<div class="container">
+
+<h3>👤 Player Profile</h3>
+
+<p>Level: <span id="playerLevel">1</span></p>
+<p>XP: <span id="xp">0</span></p>
+<p>Lives: <span id="lives">❤️❤️❤️</span></p>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<h3 id="question"></h3>
+
+<button onclick="speak()">🔊 Pronounce</button>
+
+<div id="options"></div>
+
+<div id="memory" style="display:none"></div>
+
+<div id="code" style="display:none">
+
+<p>Complete the code</p>
+
+<code>
+function hello(){ <br>
+&nbsp;&nbsp;console._____("Hello"); <br>
+}
+</code>
+
+<br><br>
+
+<input id="codeAnswer">
+
+<br><br>
+
+<button onclick="checkCode()">Submit</button>
+
+</div>
+
+<h3>🗺️ Level Map</h3>
+
+<div class="levelmap" id="map"></div>
+
+</div>
+
+<script>
+
+const words=[
+
+["Algorithm","Step by step solution"],
+["Syntax","Grammar of code"],
+["Debugging","Fixing errors"],
+["Framework","Software structure"],
+["Deployment","Publishing app"],
+["Database","Data storage"],
+["Server","Provides services"],
+["Frontend","User interface"],
+["Backend","Server logic"],
+["API","Software communication"],
+["Variable","Stores data"],
+["Function","Reusable code"],
+["Compiler","Translates code"],
+["Loop","Repeats instructions"],
+["Array","List of values"],
+["Git","Version control"],
+["Repository","Project storage"],
+["Cloud Computing","Internet computing"],
+["Encryption","Protecting data"],
+["Machine Learning","Learning from data"]
+
+]
+
+let level=1
+let xp=0
+let lives=3
+let index=0
+
+function createMap(){
+
+let map=document.getElementById("map")
+
+for(let i=1;i<=50;i++){
+
+let div=document.createElement("div")
+
+div.className="level"
+
+div.innerText=i
+
+map.appendChild(div)
+
+}
+
+}
+
+function loadQuestion(){
+
+document.getElementById("question").innerText=words[index][0]
+
+let options=[words[index][1],"Computer mouse","Operating system"]
+
+options.sort(()=>Math.random()-0.5)
+
+let div=document.getElementById("options")
+
+div.innerHTML=""
+
+options.forEach(opt=>{
+
+let btn=document.createElement("button")
+
+btn.innerText=opt
+
+btn.onclick=()=>check(opt)
+
+div.appendChild(btn)
+
+})
+
+update()
+
+}
+
+function speak(){
+
+let text=words[index][0]
+
+let speech=new SpeechSynthesisUtterance(text)
+
+speech.lang="en-US"
+
+speechSynthesis.speak(speech)
+
+}
+
+function check(opt){
+
+if(opt==words[index][1]){
+
+xp+=10
+alert("Correct!")
+
+}else{
+
+lives--
+alert("Wrong!")
+
+}
+
+next()
+
+}
+
+function next(){
+
+index++
+
+level++
+
+if(level==10){
+
+memoryGame()
+return
+
+}
+
+if(level==25){
+
+codeGame()
+return
+
+}
+
+if(level>50){
+
+victory()
+return
+
+}
+
+if(index>=words.length){
+
+index=0
+
+}
+
+loadQuestion()
+
+}
+
+function memoryGame(){
+
+document.getElementById("options").style.display="none"
+
+document.getElementById("memory").style.display="block"
+
+document.getElementById("question").innerText="Memory Mode"
+
+let div=document.getElementById("memory")
+
+div.innerHTML=""
+
+let cards=[...words.slice(0,6).map(w=>w[0]),...words.slice(0,6).map(w=>w[1])]
+
+cards.sort(()=>Math.random()-0.5)
+
+cards.forEach(c=>{
+
+let card=document.createElement("div")
+
+card.className="card"
+
+card.innerText=c
+
+div.appendChild(card)
+
+})
+
+}
+
+function codeGame(){
+
+document.getElementById("options").style.display="none"
+
+document.getElementById("memory").style.display="none"
+
+document.getElementById("code").style.display="block"
+
+}
+
+function checkCode(){
+
+let a=document.getElementById("codeAnswer").value
+
+if(a=="log"){
+
+xp+=30
+alert("Correct!")
+
+}else{
+
+lives--
+alert("Wrong")
+
+}
+
+next()
+
+}
+
+function update(){
+
+document.getElementById("xp").innerText=xp
+
+document.getElementById("playerLevel").innerText=level
+
+document.getElementById("bar").style.width=(level/50)*100+"%"
+
+if(lives==3) document.getElementById("lives").innerText="❤️❤️❤️"
+if(lives==2) document.getElementById("lives").innerText="❤️❤️"
+if(lives==1) document.getElementById("lives").innerText="❤️"
+
+if(lives==0){
+
+alert("Game Over")
+
+location.reload()
+
+}
+
+}
+
+function victory(){
+
+document.body.innerHTML=
+
+"<h1>🏆 You completed HackerLingo!</h1>"+
+"<p>Total XP: "+xp+"</p>"+
+"<button onclick='location.reload()'>Play Again</button>"
+
+}
+
+createMap()
+
+loadQuestion()
+
+</script>
+
+</body>
+
+</html>
